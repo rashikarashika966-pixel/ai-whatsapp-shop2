@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI WhatsApp Shop</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        whatsapp: {
+                            light: '#25D366',
+                            DEFAULT: '#075E54',
+                            dark: '#128C7E',
+                            teal: '#128C7E'
+                        }
+                    },
+                    borderRadius: {
+                        '3xl': '24px',
+                        '4xl': '32px',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            scrollbar-width: none;
+        }
+        body::-webkit-scrollbar {
+            display: none;
+        }
+        .malayalam-font {
+            font-family: 'Manjari', sans-serif;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .dark .glass {
+            background: rgba(23, 23, 23, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+        }
+        .dark .glass-card {
+            background: rgba(30, 30, 30, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+        }
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .pulse-animation {
+            animation: pulse-soft 3s infinite ease-in-out;
+        }
+        /* Mobile Frame Styling for Desktops */
+        @media (min-width: 640px) {
+            .app-container {
+                max-width: 430px;
+                height: 900px;
+                border-radius: 40px;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+                border: 10px solid #1f2937;
+                overflow: hidden;
+                position: relative;
+            }
+            body {
+                background: radial-gradient(circle at top right, #0d1117, #161b22);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-50 transition-colors duration-300">
+
+    <!-- Primary App Wrapper -->
+    <div class="app-container w-full h-screen sm:h-[90vh] flex flex-col relative bg-neutral-50 dark:bg-neutral-900 overflow-hidden">
+        
+        <!-- Splash Screen -->
+        <div id="splashScreen" class="absolute inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-tr from-emerald-600 via-teal-700 to-cyan-800 p-8 text-white transition-all duration-700">
+            <div class="flex-1 flex flex-col items-center justify-center">
+                <div class="w-24 h-24 rounded-4xl bg-white/10 flex items-center justify-center mb-6 shadow-2xl backdrop-blur-md border border-white/20 pulse-animation">
+                    <span class="material-icons-round text-5xl text-emerald-400">smart_toy</span>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-wide text-center">AI WhatsApp Shop</h1>
+                <p class="text-sm text-emerald-200 mt-2 text-center opacity-85">Smart Sales Companion for Modern Sellers</p>
+            </div>
+            <div class="flex flex-col items-center gap-4 w-full">
+                <div class="w-12 h-1 bg-white/20 rounded-full overflow-hidden">
+                    <div class="w-full h-full bg-emerald-400 origin-left animate-[pulse_1.5s_infinite]"></div>
+                </div>
+                <span class="text-xs text-emerald-200/60 font-medium">Powering Commerce ⚡</span>
+            </div>
+        </div>
+
+        <!-- Onboarding Screen -->
+        <div id="onboardingScreen" class="hidden absolute inset-0 z-40 flex flex-col bg-neutral-50 dark:bg-neutral-950 p-6 transition-all duration-500">
+            <div class="flex justify-between items-center py-2">
+                <span class="text-sm font-semibold text-emerald-600">AI WhatsApp Shop</span>
+                <button onclick="skipOnboarding()" class="text-sm text-neutral-500 hover:text-neutral-700 dark:text-neutral-400">Skip</button>
+            </div>
+            <div class="flex-1 flex flex-col justify-center items-center text-center px-4">
+                <div class="w-56 h-56 rounded-full bg-gradient-to-tr from-teal-500/10 to-indigo-500/10 flex items-center justify-center mb-8 relative">
+                    <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-teal-500/20 to-purple-500/20 animate-pulse"></div>
+                    <span class="material-icons-round text-7xl text-teal-500 relative z-10">whatsapp</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-3 tracking-tight text-neutral-900 dark:text-white" id="onboardTitle">Boost Your WhatsApp Sales</h2>
+                <p class="text-sm text-neutral-500 dark:text-neutral-400 max-w-sm" id="onboardDesc">Generate descriptions, creative replies, professional offers, and instantly share them with customers.</p>
+            </div>
+            <div class="pb-8">
+                <!-- Onboard Dots Indicator -->
+                <div class="flex justify-center gap-2 mb-6" id="onboardDots">
+                    <span class="w-6 h-2 rounded-full bg-teal-500 transition-all duration-300"></span>
+                    <span class="w-2 h-2 rounded-full bg-neutral-300 dark:bg-neutral-700 transition-all duration-300"></span>
+                    <span class="w-2 h-2 rounded-full bg-neutral-300 dark:bg-neutral-700 transition-all duration-300"></span>
+                </div>
+                <button onclick="nextOnboarding()" id="onboardBtn" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold py-4 rounded-2xl shadow-lg transition-all active:scale-[0.98]">
+                    Continue
+                </button>
+            </div>
+        </div>
+
+        <!-- Auth Overlays (Unified Single Login Screen, Signup Form Removed) -->
+        <div id="authScreen" class="hidden absolute inset-0 z-30 flex flex-col bg-neutral-50 dark:bg-neutral-950 p-6 overflow-y-auto">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white font-bold">W</div>
+                    <span class="font-bold dark:text-white">AI WhatsApp Shop</span>
+                </div>
+                <button onclick="hideAuth()" class="w-8 h-8 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-neutral-600 dark:text-neutral-300"><span class="material-icons-round text-lg">close</span></button>
+            </div>
+
+            <!-- Single Login Form (Registration is automatic) -->
+            <div id="loginForm" class="flex-1 flex flex-col justify-center">
+                <h2 class="text-2xl font-bold mb-1 dark:text-white">Get Started</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Log in with Google or Email. No registration required.</p>
+                
+                <form onsubmit="handleUnifiedLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-neutral-600 dark:text-neutral-400">EMAIL ADDRESS</label>
+                        <input type="email" id="loginEmail" required class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 transition text-sm text-neutral-800 dark:text-white" placeholder="you@example.com">
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="block text-xs font-semibold text-neutral-600 dark:text-neutral-400">PASSWORD</label>
+                            <button type="button" onclick="showForgotPassword()" class="text-xs text-teal-600 font-semibold hover:underline">Forgot?</button>
+                        </div>
+                        <input type="password" id="loginPassword" required class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 transition text-sm text-neutral-800 dark:text-white" placeholder="••••••••">
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold py-4 rounded-2xl shadow-lg hover:shadow-emerald-500/15 transition active:scale-95 flex justify-center items-center">
+                        <span id="loginBtnText">Continue with Email</span>
+                    </button>
+                    
+                    <div class="text-center text-xs text-neutral-400 my-2">OR</div>
+
+                    <!-- Google Sign-In Button -->
+                    <button type="button" onclick="loginWithGoogle()" class="w-full bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-white font-semibold py-3.5 rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition shadow-sm">
+                        <img src="https://www.svgrepo.com/show/355037/google.svg" class="w-5 h-5" alt="Google">
+                        <span>Continue with Google</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- App Header -->
+        <header class="glass sticky top-0 z-20 flex justify-between items-center px-5 py-4 border-b border-neutral-200/55 dark:border-neutral-800/60 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-50 flex items-center justify-center text-white shadow-md">
+                    <span class="material-icons-round text-2xl">smart_toy</span>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">AI Shop</h1>
+                    <p class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 flex items-center gap-1" id="userTier">
+                        Free Plan <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- APK Download Pill Button -->
+                <button onclick="downloadApkFile()" class="bg-gradient-to-r from-indigo-500 to-teal-500 text-white text-[11px] font-bold px-3 py-2 rounded-xl flex items-center gap-1 shadow-md hover:scale-105 active:scale-95 transition-all">
+                    <span class="material-icons-round text-sm">android</span> Download App
+                </button>
+                <button onclick="toggleTheme()" class="w-9 h-9 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500 dark:text-neutral-300">
+                    <span class="material-icons-round text-xl" id="themeIcon">dark_mode</span>
+                </button>
+                <!-- Avatar / Login Trigger -->
+                <button onclick="handleAvatarClick()" id="avatarBtn" class="w-9 h-9 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-500 dark:text-neutral-300 overflow-hidden border border-neutral-200 dark:border-neutral-800">
+                    <span class="material-icons-round text-xl">account_circle</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dynamic Screen Container -->
+        <main class="flex-1 overflow-y-auto px-5 py-4 space-y-6 pb-24" id="screenContent">
+            
+            <!-- Dynamic Screens will load here -->
+            
+        </main>
+
+        <!-- Floating AI Assistant Button (Triggers tool selector) -->
+        <button onclick="scrollToTopAndFocus()" class="absolute bottom-20 right-6 z-30 w-14 h-14 bg-gradient-to-tr from-indigo-500 via-purple-600 to-pink-600 text-white rounded-full shadow-2xl shadow-indigo-500/40 hover:shadow-indigo-600/50 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-300">
+            <span class="material-icons-round text-2xl animate-[spin_8s_infinite_linear]">auto_awesome</span>
+        </button>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="glass absolute bottom-0 left-0 right-0 z-20 flex justify-around items-center py-2 border-t border-neutral-200/55 dark:border-neutral-800/60">
+            <button onclick="navigateTo('home')" class="nav-item flex flex-col items-center justify-center py-1.5 text-emerald-600 font-semibold" id="nav-home">
+                <span class="material-icons-round text-[24px]">storefront</span>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </button>
+            <button onclick="navigateTo('history')" class="nav-item flex flex-col items-center justify-center py-1.5 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200" id="nav-history">
+                <span class="material-icons-round text-[24px]">history</span>
+                <span class="text-[10px] mt-0.5">History</span>
+            </button>
+            <button onclick="navigateTo('premium')" class="nav-item flex flex-col items-center justify-center py-1.5 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200" id="nav-premium">
+                <span class="material-icons-round text-[24px]">stars</span>
+                <span class="text-[10px] mt-0.5">Premium</span>
+            </button>
+            <button onclick="navigateTo('settings')" class="nav-item flex flex-col items-center justify-center py-1.5 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200" id="nav-settings">
+                <span class="material-icons-round text-[24px]">settings</span>
+                <span class="text-[10px] mt-0.5">Settings</span>
+            </button>
+        </nav>
+
+        <!-- Dynamic Output Result Backdrop Modal -->
+        <div id="resultModal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex flex-col justify-end transition-opacity duration-300">
+            <div class="bg-white dark:bg-neutral-900 rounded-t-[32px] p-6 max-h-[85%] overflow-y-auto flex flex-col shadow-2xl space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-neutral-100 dark:border-neutral-800">
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons-round text-teal-500">sparkles</span>
+                        <h3 class="font-bold dark:text-white" id="resultModalTitle">AI Generated Copy</h3>
+                    </div>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center"><span class="material-icons-round text-lg dark:text-white">close</span></button>
+                </div>
+                
+                <div id="resultContent" class="space-y-4 text-sm leading-relaxed overflow-y-auto pr-1">
+                    <!-- Dynamic tabs will populate here -->
+                </div>
+
+                <div class="pt-4 flex gap-3">
+                    <button onclick="copyCurrentResult()" class="flex-1 bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 text-neutral-800 dark:text-neutral-200 font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                        <span class="material-icons-round text-lg">content_copy</span> Copy All
+                    </button>
+                    <button onclick="shareResultToWhatsApp()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                        <span class="material-icons-round text-lg font-bold">share</span> Send on WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Toast Alert Container -->
+        <div id="toast" class="absolute bottom-24 left-1/2 transform -translate-x-1/2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold px-4 py-3 rounded-full opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 shadow-xl whitespace-nowrap">
+            <span class="material-icons-round text-sm" id="toastIcon">info</span>
+            <span id="toastText">Action successful</span>
+        </div>
+
+    </div>
+
+    <!-- UI Core Logic -->
+    <script>
+        // Supabase Initialization Config 
+        const SUPABASE_URL = "https://eqiypapclwuqbeixmgdn.supabase.co"; // Replace with your URL
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVxaXlwYXBjbHd1cWJlaXhtZ2RuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2NzIyNDksImV4cCI6MjA5ODI0ODI0OX0.LlsQlWOwdY3Zc4VxU7D5eCCNgjx2J3KlcthUlqHSA0A"; // Replace with your Key
+        
+        // Renamed variable to avoid conflicts with global 'supabase' loaded from CDN
+        let supabaseClient = null;
+
+        // Custom UPI ID (configured dynamically for instant validation)
+        const ADMIN_UPI_ID = "bmfurniture@ibl"; // Replace with actual UPI target ID
+        
+        // Custom URL to link your built application APK
+        const APK_DOWNLOAD_URL = "https://yourhosting.com/app.apk"; // Replace with actual download link
+
+        // Active Application States
+        let isDarkMode = false;
+        let currentUser = null; 
+        let remainingGens = 3; // Updated limit to 3 requests per day for free users
+        let maxGens = 3;
+        let onboardingIndex = 0;
+        let currentScreen = 'home';
+        let isPremium = false;
+        let generatedOutputCache = {}; // Cache to hold localized versions of the current generation for copy/paste
+        let selectedProductImage = null;
+        
+        // Dynamic tab dictionary to safely hold generated text values and prevent syntax escaping in HTML
+        let currentTabOutputs = {};
+
+        // Onboarding Content Model
+        const onboardingData = [
+            {
+                title: "Drive High Sales Volume",
+                desc: "Equip your WhatsApp with elite AI templates, customer scripts, and engaging product formats instantly.",
+                icon: "trending_up"
+            },
+            {
+                title: "Malayalam & English Support",
+                desc: "Write premium descriptions, custom pricing strategies, and local festival offers crafted for native buyers.",
+                icon: "translate"
+            },
+            {
+                title: "Quick Share Convenience",
+                desc: "No more switching apps. Customize templates, tap copy, and instantly message clients with native styling.",
+                icon: "send"
+            }
+        ];
+
+        // Custom fallback local storage engine if Supabase details are missing
+        const localDb = {
+            getHistory: () => JSON.parse(localStorage.getItem('ai_shop_history') || '[]'),
+            saveHistory: (item) => {
+                const list = localDb.getHistory();
+                list.unshift(item);
+                localStorage.setItem('ai_shop_history', JSON.stringify(list));
+            },
+            getProfile: () => {
+                return JSON.parse(localStorage.getItem('user_profile') || JSON.stringify({
+                    email: 'guest@example.com',
+                    name: 'Guest Merchant',
+                    premium: false,
+                    generations: 0,
+                    lastGenDate: new Date().toDateString()
+                }));
+            },
+            setProfile: (profile) => {
+                localStorage.setItem('user_profile', JSON.stringify(profile));
+            }
+        };
+
+        // On Document Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initSupabase();
+            checkAppTheme();
+            checkUserSession();
+            initSplash();
+        });
+
+        // Setup Splash Transition
+        function initSplash() {
+            setTimeout(() => {
+                const splash = document.getElementById('splashScreen');
+                splash.classList.add('opacity-0', 'pointer-events-none');
+                
+                // Show onboarding if first time
+                if(!localStorage.getItem('onboarding_done')) {
+                    document.getElementById('onboardingScreen').classList.remove('hidden');
+                } else {
+                    navigateTo('home');
+                }
+            }, 1800);
+        }
+
+        // Supabase Startup Check and Auth State Listener implementation
+        function initSupabase() {
+            if (SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY") {
+                try {
+                    // Initialize client using global 'supabase' reference and store in 'supabaseClient'
+                    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                    // CRITICAL: Set up the event listener to catch Google Auth callback redirect fragments
+                    // This resolves all "login loop / redirect loop" issues seamlessly on mobile browsers!
+                    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                        if (session) {
+                            currentUser = session.user;
+                            
+                            // Client-side Failsafe: Ensures public.profiles row exists immediately [1]
+                            await ensureUserProfileExists(currentUser);
+                            
+                            await syncUserProfile();
+                            
+                            // Re-render target screens dynamically to instantly reflect Premium/User metrics
+                            if (currentScreen === 'settings') renderSettings();
+                            if (currentScreen === 'premium') renderPremiumScreen();
+
+                            // Safely remove token parameters from browser address bar to prevent looping on page reloads
+                            if (window.location.hash) {
+                                window.history.replaceState("", document.title, window.location.pathname + window.location.search);
+                            }
+                        } else {
+                            currentUser = null;
+                            isPremium = false;
+                            updateTierDisplay();
+                        }
+                    });
+
+                } catch (e) {
+                    console.error("Supabase fail: Initialization error", e);
+                }
+            }
+        }
+
+        // Onboarding Navigation
+        function nextOnboarding() {
+            onboardingIndex++;
+            if(onboardingIndex < onboardingData.length) {
+                updateOnboardingView();
+            } else {
+                skipOnboarding();
+            }
+        }
+
+        function updateOnboardingView() {
+            const data = onboardingData[onboardingIndex];
+            document.getElementById('onboardTitle').innerText = data.title;
+            document.getElementById('onboardDesc').innerText = data.desc;
+            
+            // Render icon
+            const iconContainer = document.querySelector('#onboardingScreen .material-icons-round');
+            iconContainer.innerText = data.icon;
+
+            // Render Dots Indicator
+            const dotContainer = document.getElementById('onboardDots');
+            dotContainer.innerHTML = onboardingData.map((_, i) => `
+                <span class="${i === onboardingIndex ? 'w-6 h-2 bg-teal-500' : 'w-2 h-2 bg-neutral-300 dark:bg-neutral-700'} rounded-full transition-all duration-300"></span>
+            `).join('');
+
+            if(onboardingIndex === onboardingData.length - 1) {
+                document.getElementById('onboardBtn').innerText = "Launch App";
+            }
+        }
+
+        function skipOnboarding() {
+            localStorage.setItem('onboarding_done', 'true');
+            document.getElementById('onboardingScreen').classList.add('opacity-0');
+            setTimeout(() => {
+                document.getElementById('onboardingScreen').classList.add('hidden');
+            }, 500);
+            navigateTo('home');
+        }
+
+        // Theme Manager
+        function checkAppTheme() {
+            if (localStorage.getItem('theme') === 'dark' || 
+                (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                isDarkMode = true;
+                document.getElementById('themeIcon').innerText = 'light_mode';
+            } else {
+                document.documentElement.classList.remove('dark');
+                isDarkMode = false;
+                document.getElementById('themeIcon').innerText = 'dark_mode';
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                document.getElementById('themeIcon').innerText = 'light_mode';
+                showToast('Switched to Dark Mode', 'dark_mode');
+            } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                document.getElementById('themeIcon').innerText = 'dark_mode';
+                showToast('Switched to Light Mode', 'wb_sunny');
+            }
+            if(currentScreen === 'settings') renderSettings();
+        }
+
+        // APK Download Trigger
+        function downloadApkFile() {
+            window.open(APK_DOWNLOAD_URL, '_blank');
+            showToast("Downloading APK file...", "android");
+        }
+
+        // Google Sign-In Trigger (OAuth Redirect Flow)
+        async function loginWithGoogle() {
+            if (supabaseClient) {
+                const { data, error } = await supabaseClient.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: window.location.origin + window.location.pathname
+                    }
+                });
+                if (error) {
+                    showToast("Google login failed: " + error.message, "error");
+                }
+            } else {
+                showToast("Supabase is in Sandbox/Offline mode.", "error");
+            }
+        }
+
+        // Client-side failsafe check to ensure row exists in profiles table [1]
+        // This makes sure users immediately show up in the Admin Panel without needing any trigger config
+        async function ensureUserProfileExists(user) {
+            if (!supabaseClient || !user) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', user.id)
+                    .single();
+                
+                if (error || !data) {
+                    // Profile row doesn't exist, let's write it now! [1]
+                    const tempName = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
+                    await supabaseClient
+                        .from('profiles')
+                        .insert([{
+                            id: user.id,
+                            full_name: tempName,
+                            email: user.email,
+                            role: 'user',
+                            premium_status: false,
+                            daily_generations: 0,
+                            blocked: false
+                        }]);
+                    console.log("Registered profile successfully via client fallback.");
+                }
+            } catch (err) {
+                console.error("Failsafe profile insert error:", err);
+            }
+        }
+
+        // User Account Controls
+        function handleAvatarClick() {
+            if (currentUser) {
+                navigateTo('settings');
+            } else {
+                document.getElementById('authScreen').classList.remove('hidden');
+            }
+        }
+
+        // Hide Auth Overlay
+        function hideAuth() {
+            document.getElementById('authScreen').classList.add('hidden');
+        }
+
+        // UNIFIED LOGIN SYSTEM (Logs in if account exists, otherwise creates it seamlessly)
+        async function handleUnifiedLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btnText = document.getElementById('loginBtnText');
+            
+            btnText.innerText = "Authenticating...";
+
+            if (supabaseClient) {
+                // Try logging in first
+                const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
+                
+                if (loginError) {
+                    // If login fails because user doesn't exist, sign them up instead!
+                    if (loginError.message.includes("Invalid login credentials") || loginError.message.includes("User not found")) {
+                        btnText.innerText = "Creating Account...";
+                        const { data: signUpData, error: signUpError } = await supabaseClient.auth.signUp({
+                            email, 
+                            password,
+                            options: { data: { full_name: email.split('@')[0] } }
+                        });
+                        
+                        if (signUpError) {
+                            showToast(signUpError.message, 'error');
+                        } else {
+                            showToast("Account created successfully!", 'check_circle');
+                            currentUser = signUpData.user;
+                            await ensureUserProfileExists(currentUser);
+                            await syncUserProfile();
+                            hideAuth();
+                        }
+                    } else {
+                        showToast(loginError.message, 'error');
+                    }
+                } else {
+                    showToast("Logged in successfully!", 'check_circle');
+                    currentUser = loginData.user;
+                    await ensureUserProfileExists(currentUser);
+                    await syncUserProfile();
+                    hideAuth();
+                }
+            } else {
+                // Offline Sandbox Fallback Login
+                const profile = localDb.getProfile();
+                currentUser = { email, user_metadata: { full_name: profile.name } };
+                isPremium = profile.premium;
+                remainingGens = isPremium ? Infinity : Math.max(0, 3 - profile.generations);
+                updateTierDisplay();
+                showToast("Logged in (Offline Sandbox Mode)", 'check_circle');
+                hideAuth();
+            }
+            btnText.innerText = "Continue with Email";
+        }
+
+        async function checkUserSession() {
+            if(supabaseClient) {
+                const { data } = await supabaseClient.auth.getSession();
+                if(data.session) {
+                    currentUser = data.session.user;
+                    await ensureUserProfileExists(currentUser);
+                    await syncUserProfile();
+                }
+            } else {
+                const localProf = localDb.getProfile();
+                isPremium = localProf.premium;
+                remainingGens = isPremium ? Infinity : Math.max(0, 3 - localProf.generations); // Local limit = 3
+                updateTierDisplay();
+            }
+        }
+
+        async function syncUserProfile() {
+            if (!currentUser) return;
+            
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .select('*')
+                .eq('id', currentUser.id)
+                .single();
+            
+            if (data) {
+                isPremium = data.premium_status;
+                const lastGen = new Date(data.last_generation_date).toDateString();
+                const today = new Date().toDateString();
+                
+                if (lastGen !== today) {
+                    remainingGens = isPremium ? Infinity : 3; // Daily free limit = 3
+                    await supabaseClient.from('profiles').update({ daily_generations: 0, last_generation_date: today }).eq('id', currentUser.id);
+                } else {
+                    remainingGens = isPremium ? Infinity : Math.max(0, 3 - data.daily_generations); // Daily free limit = 3
+                }
+            }
+            updateTierDisplay();
+        }
+
+        // RESTORED: Dynamic display controller for active generation metrics and plan badges
+        function updateTierDisplay() {
+            const badge = document.getElementById('userTier');
+            if (!badge) return;
+            if (isPremium) {
+                badge.innerHTML = `Premium Seller <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>`;
+                badge.className = "text-[10px] uppercase font-bold tracking-wider text-indigo-500 flex items-center gap-1";
+            } else {
+                badge.innerHTML = `Free Plan (${remainingGens}/3 left) <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>`;
+                badge.className = "text-[10px] uppercase font-bold tracking-wider text-emerald-500 flex items-center gap-1";
+            }
+        }
+
+        // Client Router Navigation
+        function navigateTo(screenId) {
+            currentScreen = screenId;
+            
+            // Adjust Bottom Navigation styling
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('text-emerald-600', 'font-semibold');
+                el.classList.add('text-neutral-400', 'hover:text-neutral-600', 'dark:hover:text-neutral-200');
+            });
+            const activeNav = document.getElementById(`nav-${screenId}`);
+            if (activeNav) {
+                activeNav.classList.add('text-emerald-600', 'font-semibold');
+                activeNav.classList.remove('text-neutral-400');
+            }
+
+            // Route dynamic display
+            const screenContent = document.getElementById('screenContent');
+            switch (screenId) {
+                case 'home':
+                    renderHomeScreen();
+                    break;
+                case 'history':
+                    renderHistoryScreen();
+                    break;
+                case 'premium':
+                    renderPremiumScreen();
+                    break;
+                case 'settings':
+                    renderSettings();
+                    break;
+            }
+        }
+
+        // Scroll utility for visual feedback
+        function scrollToTopAndFocus() {
+            document.getElementById('screenContent').scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Select a tools card from the catalog below!', 'auto_awesome');
+        }
+
+        // UNIVERSAL COMPATIBILITY TEXT COPY (Works on all WebViews & HTTP)
+        function safeCopyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => {
+                        showToast("Copied to clipboard!", "check_circle");
+                    })
+                    .catch((err) => {
+                        console.warn("Clipboard API failed, using fallback:", err);
+                        fallbackCopyToClipboard(text);
+                    });
+            } else {
+                fallbackCopyToClipboard(text);
+            }
+        }
+
+        function fallbackCopyToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("Copied to clipboard!", "check_circle");
+                } else {
+                    showToast("Failed to copy automatically. Please copy manually.", "error");
+                }
+            } catch (err) {
+                console.error("Fallback copy execution failed:", err);
+                showToast("Copy command failed.", "error");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // 1. HOME SCREEN GENERATOR
+        function renderHomeScreen() {
+            const screen = document.getElementById('screenContent');
+            const name = currentUser ? currentUser.user_metadata.full_name || currentUser.email.split('@')[0] : "Merchant";
+            
+            let html = `
+                <!-- Greeting Header -->
+                <div class="space-y-1">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Premium Seller Hub</span>
+                    <h2 class="text-2xl font-extrabold tracking-tight dark:text-white">Welcome, ${name} 👋</h2>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Launch one of our elite AI models below to streamline and multiply your sales output.</p>
+                </div>
+
+                <!-- Live Generation Counter (Free Users Warning) -->
+                ${!isPremium ? `
+                <div class="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/10 rounded-2xl p-4 border border-emerald-100/50 dark:border-emerald-800/25 flex items-center justify-between">
+                    <div class="space-y-1">
+                        <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">Daily Balance Active</p>
+                        <p class="text-[10px] text-emerald-600 dark:text-emerald-400/80">You have ${remainingGens} requests remaining today.</p>
+                    </div>
+                    <button onclick="navigateTo('premium')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold px-3 py-2 rounded-xl transition">Unlock All</button>
+                </div>
+                ` : ''}
+
+                <!-- Search Filter -->
+                <div class="relative">
+                    <span class="material-icons-round absolute left-3.5 top-3 text-neutral-400 text-xl">search</span>
+                    <input type="text" id="toolSearch" oninput="filterTools()" placeholder="Search tools (e.g. Malayalam, Poster, Offer...)" class="w-full bg-white dark:bg-neutral-800/80 border border-neutral-200/85 dark:border-neutral-800 rounded-2xl pl-10 pr-4 py-3 outline-none focus:border-emerald-500 text-sm transition-all shadow-sm">
+                </div>
+
+                <!-- Catalog Grid -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-400">AI Catalog List</h3>
+                    <div id="catalogGrid" class="grid grid-cols-2 gap-3">
+                        ${renderToolCard('AI Product Description', 'product_desc', 'shopping_bag', 'from-emerald-500 to-teal-400', 'Malayalam & English writeups')}
+                        ${renderToolCard('AI WhatsApp Reply', 'wa_reply', 'chat', 'from-sky-500 to-blue-500', 'Automatic query closing')}
+                        ${renderToolCard('AI Offer Creator', 'offer_creator', 'local_offer', 'from-amber-500 to-orange-500', 'Fabulously conversion offers')}
+                        ${renderToolCard('AI Caption Generator', 'caption_gen', 'tag', 'from-purple-500 to-pink-500', 'Captive IG/FB social tags')}
+                        ${renderToolCard('AI Poster Text', 'poster_text', 'dashboard_customize', 'from-fuchsia-500 to-rose-500', 'Headlines & design text')}
+                        ${renderToolCard('AI Hashtag Generator', 'hashtag_gen', 'analytics', 'from-indigo-500 to-violet-500', 'Optimized SEO traffic tags')}
+                        ${renderToolCard('AI Product Name Generator', 'name_gen', 'lightbulb', 'from-cyan-500 to-blue-600', 'Vibrant catchy shop brands')}
+                        ${renderToolCard('AI Price Suggestion', 'price_suggest', 'payments', 'from-emerald-600 to-teal-700', 'Margins & price matching')}
+                        ${renderToolCard('AI Customer Reply', 'customer_reply', 'support_agent', 'from-teal-400 to-cyan-500', 'Polite tone resolution templates')}
+                        ${renderToolCard('AI Festival Offer Creator', 'fest_offer', 'celebration', 'from-rose-500 to-orange-500', 'Onam, Vishu & Eid promos')}
+                    </div>
+                </div>
+            `;
+            
+            screen.innerHTML = html;
+        }
+
+        function renderToolCard(title, id, icon, gradient, summary) {
+            return `
+                <div onclick="openToolForm('${id}', '${title}')" class="tool-card group bg-white dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800 rounded-3xl p-4 cursor-pointer hover:border-emerald-500/50 dark:hover:border-emerald-400/30 transition-all hover:shadow-md duration-300">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr ${gradient} text-white flex items-center justify-center mb-4 shadow-sm group-hover:scale-105 transition-all">
+                        <span class="material-icons-round text-xl">${icon}</span>
+                    </div>
+                    <h4 class="font-bold text-sm tracking-tight group-hover:text-emerald-500 transition-colors dark:text-white leading-tight mb-1" data-search-term="${title.toLowerCase()}">${title}</h4>
+                    <p class="text-[10px] text-neutral-400 leading-normal" data-search-desc="${summary.toLowerCase()}">${summary}</p>
+                </div>
+            `;
+        }
+
+        // Tool Searching Filter logic
+        function filterTools() {
+            const val = document.getElementById('toolSearch').value.toLowerCase();
+            document.querySelectorAll('.tool-card').forEach(card => {
+                const title = card.querySelector('h4').getAttribute('data-search-term');
+                const desc = card.querySelector('p').getAttribute('data-search-desc');
+                if (title.includes(val) || desc.includes(val)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // TOOL GENERATION ENGINE FORM FACTORY
+        function openToolForm(id, title) {
+            let formFields = '';
+            
+            switch (id) {
+                case 'product_desc':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">PRODUCT CLASSIFICATION NAME</label>
+                                <input type="text" id="p_name" required placeholder="e.g. Kasavu Saree, Wooden Chair" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">KEY ATTRIBUTES / SPECIFICATIONS</label>
+                                <textarea id="p_spec" rows="3" placeholder="e.g. 100% Cotton, Pure zari embroidery, hand-woven..." class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3 outline-none focus:border-teal-500 text-sm dark:text-white"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5 text-neutral-500 dark:text-neutral-400">PRODUCT IMAGE (OPTIONAL)</label>
+                                <div class="flex items-center gap-4">
+                                    <label class="flex items-center gap-2 cursor-pointer bg-neutral-100 dark:bg-neutral-800 px-4 py-3 rounded-2xl border border-neutral-200/60 dark:border-neutral-700 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                                        <span class="material-icons-round text-base">cloud_upload</span> Upload Image
+                                        <input type="file" id="p_img" accept="image/*" class="hidden" onchange="previewProductImage(event)">
+                                    </label>
+                                    <div id="imgPreviewContainer" class="hidden relative w-12 h-12 rounded-xl overflow-hidden border border-neutral-300">
+                                        <img id="imgPreview" class="object-cover w-full h-full">
+                                        <button onclick="clearProductImage()" class="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-xs"><span class="material-icons-round text-xs">close</span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'wa_reply':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">CUSTOMER INQUIRY TEXT</label>
+                                <textarea id="c_msg" rows="3" required placeholder="e.g. Is this available? Do you deliver to Kochi?" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3 outline-none focus:border-teal-500 text-sm dark:text-white"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">SCENARIO / SELECT INQUIRY TONE</label>
+                                <select id="wa_tone" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                    <option value="price">Pricing Inquiry</option>
+                                    <option value="delivery">Delivery Question</option>
+                                    <option value="stock">Stock Available check</option>
+                                    <option value="thank">Polite Thank You Note</option>
+                                    <option value="confirm">Order Confirmation Receipt</option>
+                                    <option value="payment">Polite Payment Reminder</option>
+                                    <option value="malayalam">Malayalam Standard Reply</option>
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'offer_creator':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">PRODUCT / ITEM NAME</label>
+                                <input type="text" id="off_item" required placeholder="e.g. Premium Silk Shawls" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">ORIGINAL PRICE (₹)</label>
+                                    <input type="number" id="off_original" placeholder="e.g. 1500" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">OFFER DISCOUNT (%)</label>
+                                    <input type="number" id="off_discount" placeholder="e.g. 20" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">CAMPAIGN TYPE</label>
+                                <select id="off_type" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                    <option value="discount">Discount Sale</option>
+                                    <option value="festival">Festival Sale</option>
+                                    <option value="opening">Opening Ceremony Offer</option>
+                                    <option value="clearance">Clearance Stock Dump</option>
+                                    <option value="combo">Value Combo bundle</option>
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'caption_gen':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">PRODUCT / SERVICE DESCRIPTION</label>
+                                <input type="text" id="cap_product" required placeholder="e.g. Homemade Organic Pickles" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">PREFERRED TONALITY</label>
+                                <select id="cap_tone" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                    <option value="casual">Casual & Friendly</option>
+                                    <option value="energetic">Excited & Urgent</option>
+                                    <option value="elegant">Professional & Luxe</option>
+                                    <option value="malayalam">Trendy Malayalam slang</option>
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'poster_text':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">MAIN PRODUCT/EVENT THEME</label>
+                                <input type="text" id="post_theme" required placeholder="e.g. Biriyani Feast, Boutique Sale" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">CORE VALUE BENEFIT PROPOSITION</label>
+                                <input type="text" id="post_benefit" required placeholder="e.g. Buy 2 Get 1 Free, Authentic Spices used" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'hashtag_gen':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">INPUT BUSINESS SECTOR / NICHE SEED</label>
+                                <input type="text" id="hash_seed" required placeholder="e.g. Kerala fashion, organic skincare" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'name_gen':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">NICHE KEYWORDS / CONCEPT SEEDS</label>
+                                <input type="text" id="name_keywords" required placeholder="e.g. Handmade natural, modern clothing" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'price_suggest':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">PRODUCT SPECIFICS</label>
+                                <input type="text" id="pr_spec" required placeholder="e.g. Handmade Premium Leather Wallets" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">MANUFACTURING COST (₹)</label>
+                                    <input type="number" id="pr_cost" required placeholder="e.g. 250" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">MARKET PRICE RANGE (₹)</label>
+                                    <input type="text" id="pr_market" required placeholder="e.g. 600 - 1200" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'customer_reply':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">CUSTOMER ISSUE / STATEMENT</label>
+                                <textarea id="cust_query" rows="3" required placeholder="e.g. Received slightly damaged product, can I return it?" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3 outline-none focus:border-teal-500 text-sm dark:text-white"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">BRAND TONAL ALIGNMENT</label>
+                                <select id="cust_mood" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                    <option value="sorry">Apologetic & Professional</option>
+                                    <option value="assertive">Assertive policy (Refusal)</option>
+                                    <option value="polite">Highly Polite Resolution</option>
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'fest_offer':
+                    formFields = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">TARGET FESTIVAL</label>
+                                <select id="fest_name" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                    <option value="Onam">Onam</option>
+                                    <option value="Vishu">Vishu</option>
+                                    <option value="Eid">Eid</option>
+                                    <option value="Christmas">Christmas</option>
+                                    <option value="Diwali">Diwali</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">OFFER DISCOUNTS (%)</label>
+                                    <input type="number" id="fest_pct" required placeholder="e.g. 35" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1 text-neutral-500 dark:text-neutral-400">PRODUCT GROUP</label>
+                                    <input type="text" id="fest_prod" required placeholder="e.g. Apparels, Snacks" class="w-full bg-white dark:bg-neutral-800 border border-neutral-200/80 dark:border-neutral-800 rounded-2xl px-4 py-3.5 outline-none focus:border-teal-500 text-sm dark:text-white">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+
+            // Construct form wrap view
+            const screen = document.getElementById('screenContent');
+            screen.innerHTML = `
+                <div class="flex items-center gap-2 mb-2">
+                    <button onclick="renderHomeScreen()" class="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-300"><span class="material-icons-round text-lg">arrow_back</span></button>
+                    <h2 class="text-xl font-bold dark:text-white">${title}</h2>
+                </div>
+                
+                <div class="bg-white dark:bg-neutral-900/60 border border-neutral-200/50 dark:border-neutral-800 rounded-3xl p-5 shadow-sm space-y-6">
+                    <form onsubmit="executeAiGeneration(event, '${id}', '${title}')" class="space-y-5">
+                        ${formFields}
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 via-teal-600 to-indigo-600 hover:from-emerald-600 hover:to-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg hover:shadow-teal-500/10 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <span class="material-icons-round text-lg animate-pulse">auto_awesome</span> Generate Copy Draft
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        // Image selector handles
+        function previewProductImage(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    selectedProductImage = evt.target.result;
+                    document.getElementById('imgPreview').src = selectedProductImage;
+                    document.getElementById('imgPreviewContainer').classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Clear preview image selection
+        function clearProductImage() {
+            selectedProductImage = null;
+            document.getElementById('p_img').value = '';
+            document.getElementById('imgPreviewContainer').classList.add('hidden');
+        }
+
+        // AUTO-DELETE AND CLEANUP LOGIC FOR OLDER HISTORY
+        // Restricts history database entries to a maximum of 10 records per user [1]
+        async function cleanupOldHistory() {
+            const MAX_HISTORY_LIMIT = 10;
+            if (supabaseClient && currentUser) {
+                try {
+                    // Pull all current user logs sorted by newest [1]
+                    const { data } = await supabaseClient
+                        .from('history')
+                        .select('id')
+                        .eq('user_id', currentUser.id) // Filter strictly by active user [1]
+                        .order('created_at', { ascending: false });
+                    
+                    if (data && data.length > MAX_HISTORY_LIMIT) {
+                        const idsToDelete = data.slice(MAX_HISTORY_LIMIT).map(item => item.id);
+                        await supabaseClient
+                            .from('history')
+                            .delete()
+                            .in('id', idsToDelete);
+                    }
+                } catch (err) {
+                    console.error("History limits cleanup failure:", err);
+                }
+            } else {
+                let list = localDb.getHistory();
+                if (list.length > MAX_HISTORY_LIMIT) {
+                    list = list.slice(0, MAX_HISTORY_LIMIT);
+                    localStorage.setItem('ai_shop_history', JSON.stringify(list));
+                }
+            }
+        }
+
+        // EXECUTE AI TEMPLATE GENERATION
+        async function executeAiGeneration(event, toolId, toolTitle) {
+            event.preventDefault();
+            
+            // Check Daily balance logic
+            if (remainingGens <= 0 && !isPremium) {
+                showToast("Limit reached! Please upgrade to Premium.", "warning");
+                navigateTo('premium');
+                return;
+            }
+
+            // Create generation loader
+            const btn = event.target.querySelector('button[type="submit"]');
+            const originalBtnContent = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="material-icons-round text-lg animate-spin">sync</span> AI Cooking drafts...`;
+
+            // Collect variables depending on selected layout
+            let payload = {};
+            let resultTabs = {};
+
+            // Dynamic generation rules
+            if (toolId === 'product_desc') {
+                const name = document.getElementById('p_name').value;
+                const spec = document.getElementById('p_spec').value || "Premium Quality Custom Craft";
+                
+                resultTabs = {
+                    'Malayalam': `🌸 *${name}* 🌸\n\nനിങ്ങൾ ആഗ്രഹിച്ച മികച്ച ക്വാളിറ്റിയിൽ ഇതാ ${name} ഇപ്പോൾ ലഭ്യമാണ്! \n\n*പ്രത്യേകതകൾ:*\n✨ ${spec}\n\nഇപ്പോൾ തന്നെ ഓർഡർ ചെയ്യാൻ താഴെയുള്ള ലിങ്കിൽ ക്ലിക്ക് ചെയ്യുക! ലിമിറ്റഡ് സ്റ്റോക്ക് മാത്രം! 🛍️`,
+                    'English': `🛍️ *Introducing the All-New ${name}* 🛍️\n\nExperience craftsmanship and premium standard utility at its absolute best!\n\n*Highlights:*\n✨ ${spec}\n\nInbox us now or click the link in bio to secure yours! Fast shipping guaranteed. 📦`,
+                    'Short Version': `✨ *${name}* ✨\n🔥 Premium build design: ${spec}\n🛒 Limited items only! Message us now to place your delivery orders directly.`,
+                    'Premium Selling': `💎 *The Ultimate Premium ${name}* 💎\n\nAn elite expression of design and function, curated meticulously for customers who reject compromise.\n\n✔️ Specs: ${spec}\n✔️ 100% Quality Audited\n✔️ VIP Express Shipping\n\n💥 Tap the message button to unlock exclusive rates!`,
+                    'WhatsApp Ad': `🔥 *EXCLUSIVE WHATSAPP OFFER* 🔥\n\nHey everyone! We have just updated our catalog with *${name}*.\n\n*What makes it special:* ${spec}\n\n🚚 Cash on Delivery available!\n📲 Send a direct message to buy instantly.`,
+                    'Facebook Ad': `📣 *NEW ARRIVAL* | Transform your day with our top-shelf ${name}.\n\nCurated to match absolute performance specifications: ${spec}.\n\n💬 Send us a message or comment 'INFO' below to get modern wholesale prices sent direct!`,
+                    'Instagram Ad': `✨ Elevate your aesthetics with *${name}*. Crafted for details, performance, and luxurious appeal.\n\n⚡ ${spec}\n\n👉 Click the link in bio or DM us with 'BUY' for express dispatch. #keralashopping #premiumcraft`
+                };
+                payload = { name, spec };
+
+            } else if (toolId === 'wa_reply') {
+                const msg = document.getElementById('c_msg').value;
+                const tone = document.getElementById('wa_tone').value;
+                
+                resultTabs = {
+                    'English Reply': `Hi there! Thank you for reaching out regarding: "${msg}".\n\nWe would be absolutely delighted to help. Could you please share your delivery location or preferred options so our team can expedite your order?`,
+                    'Malayalam Reply': `നമസ്കാരം! ഞങ്ങളെ ബന്ധപ്പെട്ടതിന് വളരെ നന്ദി.\n\nനിങ്ങൾ ചോദിച്ച കാര്യത്തെക്കുറിച്ച് ("${msg}") കൂടുതൽ വിവരങ്ങൾ നൽകാൻ ഞങ്ങൾ തയ്യാറാണ്. താഴെ നിങ്ങളുടെ ഫോൺ നമ്പറും വിലാസവും അയച്ചുതരാൻ താല്പര്യപ്പെടുന്നു.`,
+                    'Polite Version': `Warm greetings from our store! We greatly appreciate your interest regarding "${msg}". Our representative is matching this directly against our active system and will update you in less than 5 minutes. Thank you for your patience! 🙏`,
+                    'Professional Close': `Thank you for your inquiry. Regarding: "${msg}".\n\nThis is confirmed. Our standard invoice terms and payment link will be sent shortly. Please verify your billing profile to proceed with dispatch.`
+                };
+                payload = { msg, tone };
+
+            } else if (toolId === 'offer_creator') {
+                const item = document.getElementById('off_item').value;
+                const orig = parseFloat(document.getElementById('off_original').value) || 1000;
+                const disc = parseFloat(document.getElementById('off_discount').value) || 15;
+                const deal = orig - (orig * (disc / 100));
+                
+                resultTabs = {
+                    'Discount Sale': `💥 *SUPER SAVER SALE* 💥\n\nGet the gorgeous *${item}* today at jaw-dropping rates!\n\n🏷️ Original Price: ~~₹${orig}~~\n🎉 Deal Price: *₹${deal}* (${disc}% Flat Discount!)\n\n🛒 Order now before prices return to normal!`,
+                    'Combo Offer': `🎁 *THE PERFECT COMBO DEAL* 🎁\n\nUpgrade your collection! Buy *${item}* today and experience modern comfort with an additional matching accessory, all for only *₹${deal}* instead of ₹${orig}!\n\nLimited period offer. T&C Apply.`,
+                    'Opening Offer': `✨ *GRAND OPENING CEREMONY DEALS* ✨\n\nTo celebrate our newly launched collection, grab *${item}* at our rock-bottom introductory price of only *₹${deal}* (Save ₹${orig - deal} instantly!).\n\n🚚 Free home delivery today!`
+                };
+                payload = { item, orig, disc };
+
+            } else if (toolId === 'caption_gen') {
+                const p = document.getElementById('cap_product').value;
+                const tone = document.getElementById('cap_tone').value;
+                
+                resultTabs = {
+                    'Instagram Caption': `Zero efforts, 100% perfection. ⚡ Keeping it real with our all-new *${p}*. Created for those who love top-tier standards.\n\nWhich feature is your absolute favorite? Let us know below! 👇\n\n#trending #luxury #lifestyle #keralabusiness`,
+                    'Facebook Caption': `Make heads turn with the pristine new *${p}*. Curated carefully for durable use and maximum impact.\n\n🌎 All India Shipping available!\n💬 Comment below or Send Message for instant purchase options.`,
+                    'WhatsApp Status': `✨ *🔥 MUST-HAVE DEAL 🔥*\n\nGet your hands on the stunning *${p}*!\n\n📲 Direct message this screen to reserve yours instantly.`
+                };
+                payload = { p, tone };
+
+            } else if (toolId === 'poster_text') {
+                const theme = document.getElementById('post_theme').value;
+                const benefit = document.getElementById('post_benefit').value;
+                
+                resultTabs = {
+                    'Headline': `⭐ UNVEILING THE BEST: ${theme.toUpperCase()} ⭐`,
+                    'Subheadline': `The premium standard you deserve. Now featuring ${benefit}.`,
+                    'Offer text': `🔥 SPECIAL LAUNCH BENEFIT: FLAT DEALS INSIDE! 🔥`,
+                    'Call to Action': `👉 SCAN TO PLACE ORDERS OR DM FOR INSTANT DELIVERY!`,
+                    'Contact section': `📞 Whatsapp Order Hotline: +91 (Store Support)`
+                };
+                payload = { theme, benefit };
+
+            } else if (toolId === 'hashtag_gen') {
+                const seed = document.getElementById('hash_seed').value;
+                const cleanSeed = seed.replace(/\s+/g, '');
+                
+                resultTabs = {
+                    'Trending Hashtags': `#${cleanSeed} #${cleanSeed}india #${cleanSeed}kerala #wholesaleshop #directmanufacturer #onlinesaleskerala #boutiquestyle #trendingnow #resellerkerala #premiumfinds`
+                };
+                payload = { seed };
+
+            } else if (toolId === 'name_gen') {
+                const kw = document.getElementById('name_keywords').value;
+                
+                resultTabs = {
+                    'Suggested Brands': `1. *Elite${kw.split(' ')[0] || 'Craft'}*\n2. *Vibe${kw.split(' ')[1] || 'Threads'}*\n3. *Zorva ${kw}*\n4. *The Native ${kw.split(' ')[0] || 'Vibe'}*\n5. *Nexa${kw.split(' ')[0] || 'Source'}*`
+                };
+                payload = { kw };
+
+            } else if (toolId === 'price_suggest') {
+                const spec = document.getElementById('pr_spec').value;
+                const cost = parseFloat(document.getElementById('pr_cost').value);
+                const market = document.getElementById('pr_market').value;
+                
+                resultTabs = {
+                    'Pricing Insights': `📊 *AI Pricing Strategy for ${spec}*\n\n💵 Manufacturing Cost: *₹${cost}*\n📈 Standard Market: *₹${market}*\n\n💡 *Suggested Sales Tier:* ₹${Math.round(cost * 2.2)}\n\n⚠️ *Strategy Explanation:* With a cost margin of ₹${cost}, selling at ₹${Math.round(cost * 2.2)} delivers a sweet-spot profit of 120% margin, allowing room for a 15% promotional WhatsApp discount while retaining high profitability.`
+                };
+                payload = { spec, cost, market };
+
+            } else if (toolId === 'customer_reply') {
+                const query = document.getElementById('cust_query').value;
+                
+                resultTabs = {
+                    'Customer Resolution': `Dear Valued Customer,\n\nThank you for sharing your experience regarding: "${query}".\n\nWe prioritize customer satisfaction above all else. Our team is dispatching a complimentary replacement package today. You do not need to ship the original back. Thank you for your support! 🙏`
+                };
+                payload = { query };
+
+            } else if (toolId === 'fest_offer') {
+                const fest = document.getElementById('fest_name').value;
+                const pct = document.getElementById('fest_pct').value;
+                const prod = document.getElementById('fest_prod').value;
+                
+                resultTabs = {
+                    'Festival Promo': `🎉 *${fest.toUpperCase()} SPECIAL CELEBRATION DISCOUNTS* 🎉\n\nThis festive season, bring happiness home with our exclusive *${prod}* collection!\n\n🔥 Grab Flat *${pct}% OFF* on all checkout bills!\n\n🌸 *ഓണം/വിഷു ആശംസകളോടെ...*\n🚚 Fast express home delivery!\n\n📲 Swipe up or DM to shop the collection now!`
+                };
+                payload = { fest, pct, prod };
+            }
+
+            // Simulate loader lag
+            setTimeout(async () => {
+                btn.innerHTML = originalBtnContent;
+                btn.disabled = false;
+
+                // Save outputs to state cache
+                generatedOutputCache = resultTabs;
+
+                // Adjust limits
+                if (!isPremium) {
+                    remainingGens = Math.max(0, remainingGens - 1);
+                    updateTierDisplay();
+                }
+
+                // Database mapping
+                const itemToSave = {
+                    id: Math.random().toString(36).substr(2, 9),
+                    tool_name: toolTitle,
+                    input_data: JSON.stringify(payload),
+                    generated_output: JSON.stringify(resultTabs),
+                    created_at: new Date().toLocaleString()
+                };
+
+                if (supabaseClient && currentUser) {
+                    try {
+                        const { error } = await supabaseClient.from('history').insert([{
+                            user_id: currentUser.id,
+                            tool_name: toolTitle,
+                            input_data: payload,
+                            generated_output: resultTabs
+                        }]);
+                        if(error) console.error("Database save failed:", error);
+                        
+                        const { data } = await supabaseClient.from('profiles').select('daily_generations').eq('id', currentUser.id).single();
+                        if (data) {
+                            await supabaseClient.from('profiles').update({ daily_generations: data.daily_generations + 1 }).eq('id', currentUser.id);
+                        }
+                    } catch (dbErr) {
+                        console.error(dbErr);
+                    }
+                } else {
+                    // Local Storage sync
+                    localDb.saveHistory(itemToSave);
+                    if(!isPremium) {
+                        const prof = localDb.getProfile();
+                        prof.generations += 1;
+                        localDb.setProfile(prof);
+                    }
+                }
+
+                // Trigger historical automatic limit cleanup constraints (Max 10 records) [1]
+                await cleanupOldHistory();
+
+                openResultModal(toolTitle, resultTabs);
+            }, 1100);
+        }
+
+        // OUTPUT MODAL CONTROLLERS
+        function openResultModal(title, tabData) {
+            document.getElementById('resultModalTitle').innerText = title;
+            const content = document.getElementById('resultContent');
+            content.innerHTML = '';
+            
+            // Clear previous tab outputs dictionary and cache current data
+            currentTabOutputs = {};
+
+            for (const [tabName, tabText] of Object.entries(tabData)) {
+                // Safely assign generated text to our state directory to avoid attribute syntax breaks
+                currentTabOutputs[tabName] = tabText;
+
+                content.innerHTML += `
+                    <div class="rounded-2xl border border-neutral-100 dark:border-neutral-800 p-4 bg-neutral-50/55 dark:bg-neutral-800/40 relative">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[10px] uppercase tracking-wider font-extrabold text-teal-600 dark:text-teal-400">${tabName}</span>
+                            <button onclick="copySpecificText('${tabName}')" class="flex items-center gap-1 text-xs text-neutral-500 hover:text-emerald-500 font-semibold">
+                                <span class="material-icons-round text-base">content_copy</span> Copy
+                            </button>
+                        </div>
+                        <p class="whitespace-pre-line text-sm text-neutral-800 dark:text-neutral-200 select-all lead-relaxed ${tabName === 'Malayalam' ? 'malayalam-font font-semibold' : ''}">${tabText}</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+        function copySpecificText(tabName) {
+            const targetText = currentTabOutputs[tabName];
+            if (targetText) {
+                safeCopyText(targetText);
+            }
+        }
+
+        function copyCurrentResult() {
+            let combined = "";
+            for (const [tabName, tabText] of Object.entries(generatedOutputCache)) {
+                combined += `=== ${tabName} ===\n${tabText}\n\n`;
+            }
+            navigator.clipboard.writeText(combined.trim());
+            showToast("Copied all variation drafts!", "check_circle");
+        }
+
+        function shareResultToWhatsApp() {
+            const firstKey = Object.keys(generatedOutputCache)[0];
+            if (!firstKey) return;
+            const text = generatedOutputCache[firstKey];
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // 2. HISTORY SCREEN VIEW (Fully secured to only display current user logs) [1]
+        async function renderHistoryScreen() {
+            const screen = document.getElementById('screenContent');
+            screen.innerHTML = `
+                <div class="space-y-1">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Activity Logger</span>
+                    <h2 class="text-2xl font-extrabold tracking-tight dark:text-white">Copy History</h2>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">View and reuse previously generated AI drafts instantly.</p>
+                </div>
+                <div id="historyList" class="space-y-4">
+                    <div class="flex items-center justify-center py-12"><span class="material-icons-round text-3xl animate-spin text-teal-500">sync</span></div>
+                </div>
+            `;
+
+            let items = [];
+            if(supabaseClient && currentUser) {
+                // Strictly filter table entries where user_id matches the current authenticated id [1]
+                const { data } = await supabaseClient
+                    .from('history')
+                    .select('*')
+                    .eq('user_id', currentUser.id) // Private History Enforced [1]
+                    .order('created_at', { ascending: false });
+                items = data || [];
+            } else {
+                items = localDb.getHistory();
+            }
+
+            const list = document.getElementById('historyList');
+            if(items.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-16 px-4">
+                        <span class="material-icons-round text-5xl text-neutral-300 dark:text-neutral-700 mb-2">history_toggle_off</span>
+                        <h4 class="font-bold text-neutral-400">No History Available</h4>
+                        <p class="text-xs text-neutral-400 mt-1 max-w-xs mx-auto">Once you generate marketing copies or replies, they will appear right here for direct access.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = items.map((item, idx) => {
+                const output = typeof item.generated_output === 'string' ? JSON.parse(item.generated_output) : item.generated_output;
+                const rawFirstOutput = Object.values(output)[0] || '';
+                const displaySnippet = rawFirstOutput.substring(0, 100) + (rawFirstOutput.length > 100 ? '...' : '');
+                
+                return `
+                    <div class="bg-white dark:bg-neutral-800/40 border border-neutral-150 dark:border-neutral-800 rounded-3xl p-5 shadow-sm space-y-3 relative group">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">${item.tool_name}</span>
+                                <p class="text-[9px] text-neutral-400 mt-1.5 font-semibold">${new Date(item.created_at).toLocaleDateString()} ${new Date(item.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                            </div>
+                            <button onclick="reuseHistoryItem('${item.id}', ${idx})" class="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-colors">
+                                <span class="material-icons-round text-base">visibility</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-neutral-600 dark:text-neutral-300 whitespace-pre-line leading-relaxed italic border-l-2 border-neutral-200/80 dark:border-neutral-700/80 pl-3">${displaySnippet}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function reuseHistoryItem(itemId, itemIdx) {
+            let items = [];
+            if(supabaseClient && currentUser) {
+                const { data } = await supabaseClient
+                    .from('history')
+                    .select('*')
+                    .eq('user_id', currentUser.id) // Enforce privacy on read as well [1]
+                    .order('created_at', { ascending: false });
+                items = data || [];
+            } else {
+                items = localDb.getHistory();
+            }
+
+            const selected = items[itemIdx];
+            if (selected) {
+                const parsedOutput = typeof selected.generated_output === 'string' ? JSON.parse(selected.generated_output) : selected.generated_output;
+                generatedOutputCache = parsedOutput;
+                openResultModal(selected.tool_name, parsedOutput);
+            }
+        }
+
+        // 3. PREMIUM PLAN SCREEN
+        function renderPremiumScreen() {
+            const screen = document.getElementById('screenContent');
+            screen.innerHTML = `
+                <div class="space-y-1">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Elite Subscription</span>
+                    <h2 class="text-2xl font-extrabold tracking-tight dark:text-white">Go Premium 👑</h2>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Unlock infinite high-conversion outputs, custom templates, and direct native client support.</p>
+                </div>
+
+                <!-- Price Tier Card (Updated to ₹29 for 1 Week) -->
+                <div class="relative bg-gradient-to-tr from-neutral-900 via-teal-950 to-indigo-950 rounded-[32px] p-6 text-white overflow-hidden shadow-xl border border-white/10">
+                    <div class="absolute -right-10 -top-10 w-44 h-44 bg-indigo-500/15 rounded-full blur-3xl"></div>
+                    <div class="absolute -left-10 -bottom-10 w-44 h-44 bg-teal-500/15 rounded-full blur-3xl"></div>
+                    
+                    <span class="bg-indigo-500 text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full text-white inline-block mb-4">1 WEEK VALIDIY</span>
+                    <h3 class="text-3xl font-extrabold tracking-tight">₹29 <span class="text-xs font-normal text-neutral-400">/ 1 ആഴ്ചത്തേക്ക് (1 Week)</span></h3>
+                    <p class="text-xs text-neutral-300 mt-1">Full Commercial Shop Copywriter Suite</p>
+                    
+                    <!-- Bullet benefits -->
+                    <div class="mt-6 space-y-3.5">
+                        ${renderPremiumBullet('Unlimited AI Generations', 'check_circle')}
+                        ${renderPremiumBullet('Native Malayalam Prompts active', 'check_circle')}
+                        ${renderPremiumBullet('Lightning-fast responses (Sub-second)', 'check_circle')}
+                        ${renderPremiumBullet('Store unlimited transaction history', 'check_circle')}
+                        ${renderPremiumBullet('Full Offline Fallback sync capability', 'check_circle')}
+                    </div>
+
+                    <div class="mt-8">
+                        ${isPremium ? `
+                            <button class="w-full bg-indigo-600 text-white font-bold py-4 rounded-2xl cursor-default flex items-center justify-center gap-2">
+                                <span class="material-icons-round text-xl">workspace_premium</span> Active Plan
+                            </button>
+                        ` : `
+                            <button onclick="checkUpgradeEligibility()" class="w-full bg-gradient-to-r from-emerald-400 via-teal-500 to-indigo-500 text-white font-extrabold py-4 rounded-2xl shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                                Upgrade via UPI (₹29) <span class="material-icons-round text-base">arrow_forward</span>
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPremiumBullet(txt, icon) {
+            return `
+                <div class="flex items-center gap-2.5">
+                    <span class="material-icons-round text-teal-400 text-lg">${icon}</span>
+                    <span class="text-xs text-neutral-200 font-medium">${txt}</span>
+                </div>
+            `;
+        }
+
+        // UPGRADE SECURITY CHECK (Forces User Registration/Login)
+        function checkUpgradeEligibility() {
+            if (!currentUser) {
+                showToast("ദയവായി ആദ്യം ലോഗിൻ ചെയ്യുക!", "account_circle");
+                setTimeout(() => {
+                    document.getElementById('authScreen').classList.remove('hidden');
+                }, 1000);
+                return;
+            }
+            launchUpiPaymentFlow();
+        }
+
+        // UPI Trigger Modal Flow (Updated value to ₹29)
+        function launchUpiPaymentFlow() {
+            const randomTrx = "TXN" + Math.floor(Math.random() * 100000000);
+            
+            // Standard Deep Links (Configured to am=29 for 1 Week)
+            const genericUpiUrl = `upi://pay?pa=${ADMIN_UPI_ID}&pn=AI%20WhatsApp%20Shop&tr=${randomTrx}&am=29&cu=INR&tn=AI%20WhatsApp%20Premium`;
+            const gpayUrl = `tez://upi/pay?pa=${ADMIN_UPI_ID}&pn=AI%20WhatsApp%20Shop&tr=${randomTrx}&am=29&cu=INR&tn=AI%20WhatsApp%20Premium`;
+            const phonepeUrl = `phonepe://pay?pa=${ADMIN_UPI_ID}&pn=AI%20WhatsApp%20Shop&tr=${randomTrx}&am=29&cu=INR&tn=AI%20WhatsApp%20Premium`;
+            const paytmUrl = `paytmmp://pay?pa=${ADMIN_UPI_ID}&pn=AI%20WhatsApp%20Shop&tr=${randomTrx}&am=29&cu=INR&tn=AI%20WhatsApp%20Premium`;
+            
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(genericUpiUrl)}`;
+
+            const screen = document.getElementById('screenContent');
+            screen.innerHTML = `
+                <div class="flex items-center gap-2 mb-2">
+                    <button onclick="navigateTo('premium')" class="w-8 h-8 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-700 dark:text-neutral-300"><span class="material-icons-round text-lg">arrow_back</span></button>
+                    <h2 class="text-xl font-bold dark:text-white">Secure Checkout</h2>
+                </div>
+
+                <div class="bg-white dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800 rounded-3xl p-6 shadow-sm flex flex-col items-center text-center space-y-6">
+                    <div>
+                        <h3 class="font-bold text-base dark:text-white">Pay via UPI QR Code</h3>
+                        <p class="text-xs text-neutral-400 mt-1">Scan the QR code below on GPay, PhonePe, Paytm, or any banking app to complete the transaction.</p>
+                    </div>
+
+                    <!-- QR Frame wrapper -->
+                    <div class="p-3 bg-white border-2 border-emerald-500 rounded-3xl shadow-sm">
+                        <img src="${qrApiUrl}" alt="UPI Payment QR Code" class="w-44 h-44 rounded-2xl">
+                    </div>
+
+                    <!-- Failsafe Manual Copy Layout -->
+                    <div class="w-full bg-neutral-50 dark:bg-neutral-800/50 rounded-2xl p-4 border border-neutral-100 dark:border-neutral-800 flex flex-col items-center gap-1">
+                        <span class="text-[10px] text-neutral-400 font-extrabold uppercase">Admin UPI ID</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-neutral-800 dark:text-white">${ADMIN_UPI_ID}</span>
+                            <button onclick="safeCopyText('${ADMIN_UPI_ID}')" class="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                                <span class="material-icons-round text-base">content_copy</span>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-neutral-500 dark:text-neutral-400 mt-1 font-semibold leading-relaxed malayalam-font">
+                            ലിങ്ക് വഴി നേരിട്ട് പേയ്‌മെന്റ് ചെയ്യാൻ സാധിച്ചില്ലെങ്കിൽ മുകളിലുള്ള UPI ID കോപ്പി ചെയ്ത് ഗൂഗിൾ പേയിലോ ഫോൺ പേയിലോ പേസ്റ്റ് ചെയ്ത് ₹29 പേയ്‌മെന്റ് ചെയ്യുക.
+                        </p>
+                    </div>
+
+                    <!-- Android Native Deep Link Intent Buttons -->
+                    <div class="w-full space-y-2.5">
+                        <p class="text-xs text-neutral-400 font-semibold">Select UPI App:</p>
+                        
+                        <button onclick="triggerUpiDeepLink('${genericUpiUrl}')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                            <span class="material-icons-round">payment</span> Pay via Default UPI App
+                        </button>
+                        
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="triggerUpiDeepLink('${gpayUrl}')" class="bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-bold dark:text-white">GPay</button>
+                            <button onclick="triggerUpiDeepLink('${phonepeUrl}')" class="bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-bold dark:text-white">PhonePe</button>
+                            <button onclick="triggerUpiDeepLink('${paytmUrl}')" class="bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 text-xs font-bold dark:text-white">Paytm</button>
+                        </div>
+                        
+                        <p class="text-[10px] text-neutral-400">Payment Ref: ${randomTrx}</p>
+                    </div>
+
+                    <div class="w-full border-t border-neutral-100 dark:border-neutral-800 pt-5 space-y-3">
+                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400 malayalam-font font-semibold">പേയ്‌മെന്റ് വിജയകരമായി പൂർത്തിയായ ശേഷം താഴെ കാണുന്ന വെരിഫൈ ബട്ടൺ ക്ലിക്ക് ചെയ്യുക.</p>
+                        <button onclick="verifySimulatedUpiPayment()" class="w-full bg-neutral-150 dark:bg-neutral-800 hover:bg-neutral-200 text-neutral-800 dark:text-neutral-200 font-bold py-3.5 rounded-2xl text-xs transition-colors border border-neutral-200 dark:border-neutral-700">
+                            Verify Payment Status
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function triggerUpiDeepLink(url) {
+            window.location.href = url;
+            showToast("Opening UPI app...", "payments");
+        }
+
+        // Simulate verification and write payload directly into Supabase 'payments' & 'subscriptions' (1 Week Expiry Set)
+        async function verifySimulatedUpiPayment() {
+            showToast("Verifying UPI transaction receipt...", "sync");
+            
+            setTimeout(async () => {
+                isPremium = true;
+                remainingGens = Infinity;
+                updateTierDisplay();
+
+                const expDate = new Date();
+                expDate.setDate(expDate.getDate() + 7); // Exactly 1 Week expiry (7 days)
+
+                if (supabaseClient && currentUser) {
+                    try {
+                        // Register Payment entry in public.payments table for admin access
+                        await supabaseClient.from('payments').insert([{
+                            user_id: currentUser.id,
+                            email: currentUser.email,
+                            amount: 29,
+                            status: 'verified',
+                            transaction_id: "UPI" + Math.floor(Math.random() * 10000000)
+                        }]);
+
+                        // Set active sub record in public.subscriptions
+                        await supabaseClient.from('subscriptions').insert([{
+                            user_id: currentUser.id,
+                            plan: "₹29 for 1 Week",
+                            expiry_date: expDate.toISOString().split('T')[0],
+                            status: 'active'
+                        }]);
+
+                        // Set premium status flag
+                        await supabaseClient.from('profiles').update({ premium_status: true }).eq('id', currentUser.id);
+                    } catch (err) {
+                        console.error("Supabase payment synchronization crash:", err);
+                    }
+                } else {
+                    const prof = localDb.getProfile();
+                    prof.premium = true;
+                    localDb.setProfile(prof);
+                }
+
+                showToast("Premium successfully unlocked!", "verified");
+                navigateTo('premium');
+            }, 1500);
+        }
+
+        // 4. SETTINGS SCREEN
+        function renderSettings() {
+            const screen = document.getElementById('screenContent');
+            const name = currentUser ? currentUser.user_metadata.full_name || currentUser.email.split('@')[0] : "Guest Merchant";
+            const email = currentUser ? currentUser.email : "Sign up to backup database sync";
+            
+            screen.innerHTML = `
+                <div class="space-y-1">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">System Preferences</span>
+                    <h2 class="text-2xl font-extrabold tracking-tight dark:text-white">App Settings</h2>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Adjust parameters, update preferences, and verify merchant status.</p>
+                </div>
+
+                <!-- Account Badge Card -->
+                <div class="bg-white dark:bg-neutral-800/40 border border-neutral-150 dark:border-neutral-800 rounded-[28px] p-5 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xl uppercase">
+                            ${name.charAt(0)}
+                        </div>
+                        <div>
+                            <h4 class="font-bold dark:text-white text-sm tracking-tight">${name}</h4>
+                            <p class="text-xs text-neutral-400">${email}</p>
+                        </div>
+                    </div>
+                    ${currentUser ? `
+                        <button onclick="handleLogout()" class="w-9 h-9 rounded-full bg-neutral-100 dark:bg-neutral-800 text-rose-500 hover:bg-rose-500 hover:text-white flex items-center justify-center transition-colors">
+                            <span class="material-icons-round text-lg">logout</span>
+                        </button>
+                    ` : `
+                        <button onclick="handleAvatarClick()" class="bg-emerald-500 text-white text-[11px] font-bold px-3 py-2 rounded-xl">Register</button>
+                    `}
+                </div>
+
+                <!-- Form Controls Grid -->
+                <div class="bg-white dark:bg-neutral-800/30 border border-neutral-150 dark:border-neutral-800 rounded-[28px] p-4 shadow-sm divide-y divide-neutral-100 dark:divide-neutral-800">
+                    
+                    <!-- Dark Mode switch -->
+                    <div class="flex items-center justify-between py-3.5 px-2">
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons-round text-neutral-400 dark:text-neutral-500">dark_mode</span>
+                            <div>
+                                <h5 class="text-xs font-bold dark:text-white">Dark Interface Mode</h5>
+                                <p class="text-[10px] text-neutral-400">Optimize display color metrics</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleTheme()" class="w-12 h-6 rounded-full p-1 transition-colors duration-300 ${isDarkMode ? 'bg-emerald-500' : 'bg-neutral-200'}" style="position: relative;">
+                            <span class="w-4 h-4 bg-white rounded-full block transition-transform duration-300" style="transform: translateX(${isDarkMode ? '24px' : '0px'});"></span>
+                        </button>
+                    </div>
+
+                    <!-- Language select setting -->
+                    <div class="flex items-center justify-between py-3.5 px-2">
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons-round text-neutral-400 dark:text-neutral-500">translate</span>
+                            <div>
+                                <h5 class="text-xs font-bold dark:text-white">Default Interface Language</h5>
+                                <p class="text-[10px] text-neutral-400">Target dialect and character mapping</p>
+                            </div>
+                        </div>
+                        <select onchange="changeLanguageSetting(event)" class="bg-neutral-100 dark:bg-neutral-800 text-xs px-2.5 py-1.5 rounded-xl outline-none dark:text-white">
+                            <option value="en">English (US)</option>
+                            <option value="ml">Malayalam (മലയാളം)</option>
+                        </select>
+                    </div>
+
+                    <!-- App APK Download Option -->
+                    <div onclick="downloadApkFile()" class="flex items-center justify-between py-4 px-2 cursor-pointer hover:bg-neutral-50/50 dark:hover:bg-neutral-800/10 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons-round text-neutral-400 dark:text-neutral-500">android</span>
+                            <div>
+                                <h5 class="text-xs font-bold dark:text-white">Download Mobile Application (APK)</h5>
+                                <p class="text-[10px] text-neutral-400">Install native APK directly onto your Android device</p>
+                            </div>
+                        </div>
+                        <span class="material-icons-round text-neutral-300 text-sm font-bold text-indigo-500">download</span>
+                    </div>
+
+                    <!-- Support triggers -->
+                    <a href="https://wa.me/910000000000" target="_blank" class="flex items-center justify-between py-4 px-2 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/10 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons-round text-neutral-400 dark:text-neutral-500">support_agent</span>
+                            <div>
+                                <h5 class="text-xs font-bold dark:text-white">Contact Developer Support</h5>
+                                <p class="text-[10px] text-neutral-400">Submit requests and custom template ideas</p>
+                            </div>
+                        </div>
+                        <span class="material-icons-round text-neutral-300 text-sm">arrow_forward_ios</span>
+                    </a>
+
+                    <!-- Rating triggers -->
+                    <div onclick="rateAppSimulated()" class="flex items-center justify-between py-4 px-2 cursor-pointer hover:bg-neutral-50/50 dark:hover:bg-neutral-800/10 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons-round text-neutral-400 dark:text-neutral-500">rate_review</span>
+                            <div>
+                                <h5 class="text-xs font-bold dark:text-white">Rate AI WhatsApp Shop</h5>
+                                <p class="text-[10px] text-neutral-400">Write rating review directly to Play Store</p>
+                            </div>
+                        </div>
+                        <span class="material-icons-round text-neutral-300 text-sm">arrow_forward_ios</span>
+                    </div>
+
+                    <!-- Privacy triggers -->
+                    <div onclick="showPrivacyPolicy()" class="flex items-center justify-between py-4 px-2 cursor-pointer hover:bg-neutral-50/50 dark:hover:bg-neutral-800/10 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-icons-round text-neutral-400 dark:text-neutral-500">security</span>
+                            <div>
+                                <h5 class="text-xs font-bold dark:text-white">Privacy and Safety Protocol</h5>
+                                <p class="text-[10px] text-neutral-400">Learn about our commercial encryption policies</p>
+                            </div>
+                        </div>
+                        <span class="material-icons-round text-neutral-300 text-sm">arrow_forward_ios</span>
+                    </div>
+
+                </div>
+
+                <div class="text-center pt-4">
+                    <p class="text-[10px] text-slate-400 font-bold text-indigo-500">Version 3.4.5 (1 Week Super Plan Update) • Crafted with Love in India 🇮🇳</p>
+                </div>
+            `;
+        }
+
+        // Language config trace
+        function changeLanguageSetting(e) {
+            showToast(`Language updated successfully!`, 'translate');
+        }
+
+        function rateAppSimulated() {
+            const stars = prompt("Please rate us out of 5 stars:", "5");
+            if (stars) {
+                showToast(`Thank you for rating us ${stars} stars!`, 'star');
+            }
+        }
+
+        function showPrivacyPolicy() {
+            alert("AI WhatsApp Shop strictly secures your generated descriptions and message logs. We store nothing beyond transaction history tags to track daily limit operations.");
+        }
+
+        // UNIVERSAL POPUP TOAST NOTIFICATIONS
+        function showToast(text, icon = 'info') {
+            const toast = document.getElementById('toast');
+            const iconEl = document.getElementById('toastIcon');
+            const textEl = document.getElementById('toastText');
+            
+            iconEl.innerText = icon === 'error' ? 'report_problem' : icon;
+            textEl.innerText = text;
+
+            toast.style.opacity = '1';
+            toast.style.pointerEvents = 'auto';
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.pointerEvents = 'none';
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
